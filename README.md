@@ -9,6 +9,10 @@ Small example apps built on the [Flashpoint](https://flashpoint.ai) MCP. Each on
 | **Concept Check** | Test creative or campaign concepts with real target shoppers before you pitch or launch. See how each market reacts and get a scorecard. | [`concept-check/`](./concept-check) |
 | **Market vs Main Street** | Pull prediction-market odds from Polymarket or Kalshi, ask real people the same question, and see where they disagree and why. Reading odds is free. Not financial advice. | [`market-vs-main-street/`](./market-vs-main-street) |
 
+## New to the Flashpoint MCP?
+
+Read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools, payment, and which example fits your use case.
+
 ## Get started
 
 1. Open an app's folder above and click **Deploy with Vercel** in its README.
