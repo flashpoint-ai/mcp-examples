@@ -21,6 +21,7 @@ Read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools
 
 ## Resources
 
+- [Using the Flashpoint MCP](./docs/MCP.md): setup, sign-in, tools, pricing and payment
 - [Flashpoint docs](https://docs.flashpoint.ai)
 - [Authentication and wallet setup](https://docs.flashpoint.ai/authentication)
 - MCP endpoint: `https://api.flashpoint.ai/mcp`
