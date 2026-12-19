@@ -1,5 +1,7 @@
 # Market vs Main Street
 
+**Live demo:** [market-vs-main-street.vercel.app](https://market-vs-main-street.vercel.app) (demo mode, made-up data, no spend)
+
 **Traders put a price on what will happen. Real people tell you what they expect, and why. The gap is the story.** Market vs Main Street pulls live odds from a prediction market (Polymarket or Kalshi), then asks people who match your audience the same question through the [Flashpoint MCP](https://docs.flashpoint.ai), and shows where they disagree.
 
 Reading odds is free. Flashpoint is only called when you ask Main Street.
