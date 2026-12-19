@@ -1,6 +1,7 @@
 "use client";
 
 import type { LocalTaste, Share } from "@/lib/local";
+import type { Scenario } from "@/lib/scenario";
 
 export function SentimentBar({ s, label }: { s: { positive: number; neutral: number; negative: number }; label?: string }) {
   return (
@@ -40,13 +41,13 @@ function Top({ title, items }: { title: string; items: Share[] }) {
   );
 }
 
-export function LocalTasteView({ local }: { local: LocalTaste }) {
+export function LocalTasteView({ local, words }: { local: LocalTaste; words: Scenario["words"]["local"] }) {
   return (
     <div className="feed">
       <div className="feed-head">
         <div>
-          <p className="eyebrow">Local taste, by market</p>
-          <div className="summary">How shoppers in each market feel about in-store events, and what would make them stop</div>
+          <p className="eyebrow">{words.title}</p>
+          <div className="summary">{words.summary}</div>
         </div>
         <span className={`pill ${local.source === "synthetic" ? "pill-warn" : "pill-safe"}`}>
           {local.source === "synthetic" ? "Planning read: synthetic locals" : "Real locals"}
@@ -64,9 +65,9 @@ export function LocalTasteView({ local }: { local: LocalTaste }) {
             </p>
             <SentimentBar s={c.sentiment} label={c.city} />
             <p className="feelings">{c.feelings.map((f) => <span className="tag" key={f}>{f}</span>)}</p>
-            <Top title="Music they'd want" items={c.music} />
-            <Top title="Vibe they'd stop for" items={c.vibe} />
-            <Top title="What makes them stop" items={c.draws} />
+            <Top title={words.lists[0]} items={c.music} />
+            <Top title={words.lists[1]} items={c.vibe} />
+            <Top title={words.lists[2]} items={c.draws} />
             <blockquote>“{c.quote}”</blockquote>
           </div>
         ))}

@@ -45,19 +45,22 @@ export function getMode(): "mock" | "live" {
 
 let cached: FlashpointClient | null = null;
 
-export async function getClient(): Promise<FlashpointClient> {
+export async function getClient(opts: { scenario?: string } = {}): Promise<FlashpointClient> {
+  // Demo mode answers with the chosen scenario's made-up data. Live mode ignores it.
+  if (getMode() !== "live") return createMockClient(opts.scenario);
   if (cached) return cached;
-  cached = getMode() === "live" ? await createLiveClient() : createMockClient();
+  cached = await createLiveClient();
   return cached;
 }
 
 // ---------- mock ----------
 
-function createMockClient(): FlashpointClient {
+function createMockClient(scenario?: string): FlashpointClient {
   return {
     mode: "mock",
     async callTool(name, args) {
-      const res = await mockCallTool(name, args);
+      const { getScenario } = await import("./scenarios");
+      const res = await mockCallTool(name, args, getScenario(scenario).mock);
       return { ...res, costUsdc: 0 };
     },
     spentUsdc: () => 0,

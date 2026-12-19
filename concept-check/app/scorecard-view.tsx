@@ -4,17 +4,19 @@ import { useState } from "react";
 import type { Concept } from "@/data/concepts";
 import type { Scorecard, ConceptScore } from "@/lib/scorecard";
 import { SentimentBar } from "./local-view";
+import type { Scenario } from "@/lib/scenario";
 
-const METRICS: { key: keyof ConceptScore; label: string; unit: string }[] = [
+const metricsFor = (w: Scenario["words"]): { key: keyof ConceptScore; label: string; unit: string }[] => [
   { key: "preference", label: "Head-to-head preference", unit: "" },
   { key: "firstChoice", label: "First choice", unit: "%" },
-  { key: "purchaseIntent", label: "Would buy after visiting", unit: "%" },
-  { key: "wouldVisit", label: "Would stop by", unit: "%" },
+  { key: "purchaseIntent", label: w.metrics.purchaseIntent, unit: "%" },
+  { key: "wouldVisit", label: w.metrics.wouldVisit, unit: "%" },
   { key: "appeal", label: "Appeal", unit: "%" },
   { key: "uniqueness", label: "New and different", unit: "%" },
 ];
 
-export function ScorecardView({ scorecard, concepts }: { scorecard: Scorecard; concepts: Concept[] }) {
+export function ScorecardView({ scorecard, concepts, words }: { scorecard: Scorecard; concepts: Concept[]; words: Scenario["words"] }) {
+  const METRICS = metricsFor(words);
   const [copied, setCopied] = useState(false);
   const [sourceIdx, setSourceIdx] = useState(scorecard.results.length - 1);
   const result = scorecard.results[sourceIdx];
@@ -42,7 +44,7 @@ export function ScorecardView({ scorecard, concepts }: { scorecard: Scorecard; c
             </div>
           )}
           <span className={`pill ${result.source === "synthetic" ? "pill-warn" : "pill-safe"}`}>
-            {result.source === "synthetic" ? `Early read: ${result.n} synthetic shoppers` : `${result.n} real shoppers`}
+            {result.source === "synthetic" ? `Early read: ${result.n} synthetic ${words.people}` : `${result.n} real ${words.people}`}
           </span>
         </div>
       </div>
@@ -181,7 +183,7 @@ export function ScorecardView({ scorecard, concepts }: { scorecard: Scorecard; c
       {scorecard.pitchLine && (
         <div className="recap">
           <div className="step-head">
-            <p className="eyebrow">Say this in the pitch</p>
+            <p className="eyebrow">{words.pitch}</p>
             <button
               className="ghost small"
               onClick={() => {

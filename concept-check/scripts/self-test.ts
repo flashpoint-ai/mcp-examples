@@ -5,6 +5,7 @@ process.env.MOCK_DELAY_MS = "0";
 
 import { runStep, STUDY_STEPS, buildBrief, type StudyInput } from "../lib/study";
 import { SAMPLE_BRIEF, SAMPLE_CONCEPTS } from "../data/concepts";
+import { SCENARIOS, DEFAULT_SCENARIO } from "../lib/scenarios";
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -46,6 +47,29 @@ try {
   threw = true;
 }
 check(threw, "needs at least 2 concepts");
+
+// Every scenario runs the whole flow in demo mode too.
+for (const sc of SCENARIOS.filter((x) => x.id !== DEFAULT_SCENARIO.id)) {
+  const si: StudyInput = { scenario: sc.id, ...sc.brief, cities: sc.cities, concepts: sc.concepts };
+  for (const step of STUDY_STEPS) {
+    const r = await runStep(step, si);
+    if (r.costUsdc !== 0) check(false, `${sc.id} ${step}: no spend`);
+    si.conversationId = r.conversationId;
+    si.surveyId = r.surveyId;
+    if (r.scorecard) si.scorecard = r.scorecard;
+    if (r.localTaste) si.localTaste = r.localTaste;
+  }
+  const lt = si.localTaste;
+  const cities = sc.cities.split(",").map((c) => c.trim());
+  check(!!lt && lt.cities.map((c) => c.city).join() === cities.join(), `${sc.id}: local read covers its ${cities.length} cities`);
+  check(!!lt && lt.cities.every((c) => c.sentiment.positive + c.sentiment.neutral + c.sentiment.negative === 100), `${sc.id}: city sentiment adds to 100`);
+  const card = si.scorecard;
+  check(!!card && card.results[0].concepts.every((c) => !c.sentiment || c.sentiment.positive + c.sentiment.neutral + c.sentiment.negative === 100), `${sc.id}: concept sentiment adds to 100`);
+  check(!!card && card.results[0].concepts.map((c) => c.id).join() === sc.concepts.map((c) => c.id).join(), `${sc.id}: scorecard matches its concepts`);
+  check(!!card && card.themes.every((t) => sc.concepts.some((c) => c.id === t.conceptId)), `${sc.id}: themes point at real concepts`);
+  check(buildBrief("design", si).includes(sc.words.concepts) && !/pop-up/i.test(buildBrief("local", si)), `${sc.id}: briefs use its own words`);
+  check(/Do NOT launch/.test(buildBrief("ads", si)) && /Do NOT confirm/.test(buildBrief("real", si)), `${sc.id}: still plan and quote only`);
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

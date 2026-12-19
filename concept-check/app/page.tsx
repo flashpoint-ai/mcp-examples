@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SAMPLE_BRIEF, SAMPLE_CONCEPTS, type Concept } from "@/data/concepts";
+import type { Concept } from "@/data/concepts";
+import { SCENARIOS, getScenario, DEFAULT_SCENARIO } from "@/lib/scenarios";
+import type { Scenario } from "@/lib/scenario";
 import type { StepResult, StudyStep } from "@/lib/study";
 import type { Scorecard } from "@/lib/scorecard";
 import { ScorecardView } from "./scorecard-view";
@@ -23,6 +25,9 @@ const STEPS: { id: StudyStep; title: string; button: string; help: string; tool:
   { id: "deck", title: "Pitch slides", button: "Make slides", tool: "presentation", help: "A 4-slide editable PowerPoint from the scorecard, for the client pitch.", safety: SAFE("Read only"), optional: true },
 ];
 
+type Step = (typeof STEPS)[number];
+const stepsFor = (sc: Scenario): Step[] => STEPS.map((s) => ({ ...s, ...(sc.steps?.[s.id] ?? {}) }));
+
 const THEME = process.env.NEXT_PUBLIC_THEME?.replace(/[^a-z0-9-]/gi, "");
 const THEME_LOGO = THEME && process.env.NEXT_PUBLIC_THEME_LOGO === "1" ? `/themes/${THEME}/logo.svg` : "";
 
@@ -35,29 +40,70 @@ function summarize(text: string): string {
 
 export default function Home() {
   const [config, setConfig] = useState<Config | null>(null);
-  const [brand, setBrand] = useState(SAMPLE_BRIEF.brand);
-  const [objective, setObjective] = useState(SAMPLE_BRIEF.objective);
-  const [audience, setAudience] = useState(SAMPLE_BRIEF.audience);
-  const [budgetNote, setBudgetNote] = useState(SAMPLE_BRIEF.budgetNote);
-  const [concepts, setConcepts] = useState<Concept[]>(SAMPLE_CONCEPTS);
+  const [scenario, setScenario] = useState<Scenario>(DEFAULT_SCENARIO);
+  const [brand, setBrand] = useState(DEFAULT_SCENARIO.brief.brand);
+  const [objective, setObjective] = useState(DEFAULT_SCENARIO.brief.objective);
+  const [audience, setAudience] = useState(DEFAULT_SCENARIO.brief.audience);
+  const [budgetNote, setBudgetNote] = useState(DEFAULT_SCENARIO.brief.budgetNote);
+  const [concepts, setConcepts] = useState<Concept[]>(DEFAULT_SCENARIO.concepts);
   const [syntheticSize, setSyntheticSize] = useState(150);
   const [conversationId, setConversationId] = useState<string>();
   const [surveyId, setSurveyId] = useState<string>();
   const [scorecard, setScorecard] = useState<Scorecard>();
   const [localTaste, setLocalTaste] = useState<LocalTaste>();
-  const [cities, setCities] = useState("Denver, Houston, Phoenix, Minneapolis");
+  const [cities, setCities] = useState(DEFAULT_SCENARIO.cities);
   const [results, setResults] = useState<Partial<Record<StudyStep, StepResult>>>({});
   const [busy, setBusy] = useState<StudyStep | null>(null);
   const [runningAll, setRunningAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scoreRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const briefRef = useRef<HTMLElement>(null);
+  const conceptsRef = useRef<HTMLElement>(null);
+  const testRef = useRef<HTMLElement>(null);
+  // Scroll below the sticky bar. (window.scrollTo, not scrollIntoView, so it also behaves inside an iframe.)
+  const jump = (el: HTMLElement | null) => {
+    if (!el) return;
+    const offset = (barRef.current?.offsetHeight ?? 0) + 24;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+  };
+
+  const steps = stepsFor(scenario);
+  const words = scenario.words;
+
+  // Load one scenario's brief and concepts, and clear any results.
+  const applyScenario = (sc: Scenario) => {
+    setScenario(sc);
+    setBrand(sc.brief.brand);
+    setObjective(sc.brief.objective);
+    setAudience(sc.brief.audience);
+    setBudgetNote(sc.brief.budgetNote);
+    setConcepts(sc.concepts);
+    setCities(sc.cities);
+    reset();
+  };
+
+  const pickScenario = (id: string) => {
+    const sc = getScenario(id);
+    applyScenario(sc);
+    const url = new URL(window.location.href);
+    if (sc.id === DEFAULT_SCENARIO.id) url.searchParams.delete("scenario");
+    else url.searchParams.set("scenario", sc.id);
+    window.history.replaceState(null, "", url);
+  };
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("scenario");
+    if (id && id !== DEFAULT_SCENARIO.id) applyScenario(getScenario(id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     fetch("/api/config").then((r) => r.json()).then(setConfig).catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (scorecard) scoreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scorecard) jump(scoreRef.current);
   }, [scorecard]);
 
   const reset = () => {
@@ -81,8 +127,8 @@ export default function Home() {
     reader.readAsDataURL(file);
   };
 
-  const doneIdx = STEPS.reduce((acc, s, i) => (results[s.id] ? i : acc), -1);
-  const nextIdx = Math.min(doneIdx + 1, STEPS.length - 1);
+  const doneIdx = steps.reduce((acc, s, i) => (results[s.id] ? i : acc), -1);
+  const nextIdx = Math.min(doneIdx + 1, steps.length - 1);
 
   async function run(step: StudyStep, state: RunState = { conversationId, surveyId, scorecard, localTaste }): Promise<RunState | null> {
     setBusy(step);
@@ -91,7 +137,7 @@ export default function Home() {
       const res = await fetch(`/api/study/${step}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ brand, objective, audience, cities, budgetNote, concepts: concepts.map((c) => ({ ...c, image: c.image.startsWith("data:") ? "" : c.image })), syntheticSize, ...state }),
+        body: JSON.stringify({ scenario: scenario.id, brand, objective, audience, cities, budgetNote, concepts: concepts.map((c) => ({ ...c, image: c.image.startsWith("data:") ? "" : c.image })), syntheticSize, ...state }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
@@ -119,7 +165,7 @@ export default function Home() {
     reset();
     setRunningAll(true);
     let state: RunState = {};
-    for (const s of STEPS) {
+    for (const s of steps) {
       const next = await run(s.id, state);
       if (!next) break;
       state = next;
@@ -131,24 +177,70 @@ export default function Home() {
 
   return (
     <main>
-      <header>
+      <nav className="kit-bar" ref={barRef}>
+        <div className="kit-brand">
+          <span className="kit-dot" aria-hidden />
+          Concept Check
+        </div>
+        <ol className="kit-jump" aria-label="Jump to a section">
+          <li>
+            <button onClick={() => jump(briefRef.current)}>Brief</button>
+          </li>
+          <li>
+            <button onClick={() => jump(conceptsRef.current)}>Concepts</button>
+          </li>
+          <li className={Object.keys(results).length ? "done" : ""}>
+            <button onClick={() => jump(testRef.current)}>Test</button>
+          </li>
+          <li className={scorecard ? "done" : ""}>
+            <button onClick={() => jump(scoreRef.current)} disabled={!scorecard}>
+              Results
+            </button>
+          </li>
+        </ol>
+        <span className={`kit-mode${mode === "live" ? " live" : ""}`}>
+          {mode === "live" ? (
+            `Live, cap ${config?.maxPerSession} USDC`
+          ) : (
+            <>
+              Demo<span className="kit-long">: made-up data</span>, no spend
+            </>
+          )}
+        </span>
+      </nav>
+
+      <header className="card hero">
         <div>
           {THEME_LOGO && <img className="brand-logo" src={THEME_LOGO} alt="" />}
           <h1>Concept Check</h1>
-          <p className="tagline">Plan pop-ups around what each market likes and how people feel, then pitch the concept that wins.</p>
+          <p className="tagline">{scenario.tagline}</p>
+          {SCENARIOS.length > 1 && (
+          <label className="inline scenario-pick">
+            Example
+            <select value={scenario.id} onChange={(e) => pickScenario(e.target.value)} disabled={!!busy}>
+              {SCENARIOS.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          )}
+          {scenario.interactive && (
+            <a className="try-mock" href={scenario.interactive}>
+              Try the interactive version →
+            </a>
+          )}
         </div>
         <div className="header-actions">
-          <span className={`badge${mode === "live" ? " live" : ""}`}>
-            {mode === "live" ? `Live: paid per call, cap ${config?.maxPerSession} USDC` : "Demo mode: no spend, made-up data"}
-          </span>
           <button onClick={runAll} disabled={!!busy}>
             {runningAll ? "Running..." : "Run the whole demo"}
           </button>
         </div>
       </header>
 
-      <section className="card">
-        <h2>1. The brief</h2>
+      <section className="card" ref={briefRef}>
+        <h2>The brief</h2>
         <div className="grid tight">
           <label>
             Brand
@@ -173,9 +265,9 @@ export default function Home() {
         </label>
       </section>
 
-      <section className="card">
+      <section className="card" ref={conceptsRef}>
         <div className="step-head">
-          <h2>2. The concepts</h2>
+          <h2>The concepts</h2>
           <div className="row">
             {concepts.length < 4 && (
               <button
@@ -191,7 +283,7 @@ export default function Home() {
             )}
           </div>
         </div>
-        <p className="hint">2 to 4 concepts. Each is shown to people as a picture with one line. Use a concept board, render or sketch.</p>
+        <p className="hint">2 to 4 concepts. Each is shown to people as a picture with one line. {words.conceptHint}</p>
         <div className="concept-edit">
           {concepts.map((c, i) => (
             <div className="concept-card" key={c.id}>
@@ -220,7 +312,7 @@ export default function Home() {
               </div>
               <input aria-label="Name" value={c.name} onChange={(e) => updateConcept(i, { name: e.target.value })} />
               <textarea aria-label="One line" rows={2} value={c.oneLiner} placeholder="One line people will read" onChange={(e) => updateConcept(i, { oneLiner: e.target.value })} />
-              <textarea aria-label="Details" rows={2} value={c.details} placeholder="Staffing, time per visitor, budget (for the agent)" onChange={(e) => updateConcept(i, { details: e.target.value })} />
+              <textarea aria-label="Details" rows={2} value={c.details} placeholder={words.detailsPlaceholder} onChange={(e) => updateConcept(i, { details: e.target.value })} />
             </div>
           ))}
         </div>
@@ -231,17 +323,17 @@ export default function Home() {
         )}
       </section>
 
-      <section className="card">
+      <section className="card" ref={testRef}>
         <div className="step-head">
-          <h2>3. Plan and test</h2>
+          <h2>Plan and test</h2>
           <label className="inline">
-            Synthetic shoppers
+            Synthetic {words.people}
             <input type="number" min={20} max={200} value={syntheticSize} onChange={(e) => setSyntheticSize(Math.max(20, Math.min(200, Number(e.target.value) || 150)))} />
           </label>
         </div>
         {error && <p className="error">{error}</p>}
         <ol className="steps">
-          {STEPS.map((s, i) => {
+          {steps.map((s, i) => {
             const r = results[s.id];
             const isNext = !r && i === nextIdx;
             const blocked = i > 1 && !conversationId;
@@ -273,10 +365,10 @@ export default function Home() {
                     </details>
                   </details>
                 )}
-                {s.id === "local" && localTaste && <LocalTasteView local={localTaste} />}
+                {s.id === "local" && localTaste && <LocalTasteView local={localTaste} words={words.local} />}
                 {s.id === "results" && scorecard && (
                   <div ref={scoreRef}>
-                    <ScorecardView scorecard={scorecard} concepts={concepts} />
+                    <ScorecardView scorecard={scorecard} concepts={concepts} words={words} />
                   </div>
                 )}
               </li>
@@ -285,10 +377,12 @@ export default function Home() {
         </ol>
       </section>
 
+      <section className="card closing">
       <footer>
         Built on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Demo mode uses made-up data and makes no calls. Live mode never confirms a quote, launches ads or
         recruits real people for you.
       </footer>
+      </section>
     </main>
   );
 }

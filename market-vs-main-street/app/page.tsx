@@ -39,7 +39,16 @@ export default function Home() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("https://your-app.vercel.app");
-  const gapRef = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const sec0Ref = useRef<HTMLElement>(null);
+  const sec1Ref = useRef<HTMLElement>(null);
+  // Scroll below the sticky bar. (window.scrollTo, not scrollIntoView, so it also behaves inside an iframe.)
+  const jump = (el: HTMLElement | null) => {
+    if (!el) return;
+    const offset = (barRef.current?.offsetHeight ?? 0) + 24;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+  };
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -49,7 +58,7 @@ export default function Home() {
       .catch(() => {});
   }, []);
   useEffect(() => {
-    if (report) gapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (report) jump(scoreRef.current);
   }, [report]);
 
   const resetPoll = () => {
@@ -129,23 +138,49 @@ export default function Home() {
 
   return (
     <main>
-      <header>
+      <nav className="kit-bar" ref={barRef}>
+        <div className="kit-brand">
+          <span className="kit-dot" aria-hidden />
+          Market vs Main Street
+        </div>
+        <ol className="kit-jump" aria-label="Jump to a section">
+          <li>
+            <button onClick={() => jump(sec0Ref.current)}>Market</button>
+          </li>
+          <li>
+            <button onClick={() => jump(sec1Ref.current)}>Main Street</button>
+          </li>
+          <li className={report ? "done" : ""}>
+            <button onClick={() => jump(scoreRef.current)} disabled={!report}>
+              The gap
+            </button>
+          </li>
+        </ol>
+        <span className={`kit-mode${mode === "live" ? " live" : ""}`}>
+          {mode === "live" ? (
+            `Live, cap ${config?.maxPerSession} USDC`
+          ) : (
+            <>
+              Demo<span className="kit-long">: made-up data</span>, no spend
+            </>
+          )}
+        </span>
+      </nav>
+
+      <header className="card hero">
         <div>
           <h1>Market vs Main Street</h1>
           <p className="tagline">Traders put a price on what will happen. Real people tell you what they expect, and why. The gap is the story.</p>
         </div>
         <div className="header-actions">
-          <span className={`badge${mode === "live" ? " live" : ""}`}>
-            {mode === "live" ? `Flashpoint live, cap ${config?.maxPerSession} USDC` : "Flashpoint demo, no spend"}
-          </span>
           <button onClick={runAll} disabled={!!busy}>
             {busy ? "Working..." : "Run the whole demo"}
           </button>
         </div>
       </header>
 
-      <section className="card">
-        <h2>1. Pick a market</h2>
+      <section className="card" ref={sec0Ref}>
+        <h2>Pick a market</h2>
         <div className="chips">
           {SAMPLE_MARKETS.map((s) => (
             <button key={s.id} className={`chip${source === "sample" && id === s.id ? " active" : ""}`} disabled={!!busy} onClick={() => pickSample(s.id)}>
@@ -185,8 +220,8 @@ export default function Home() {
       {error && <p className="error">{error}</p>}
 
       {market && (
-        <section className="card">
-          <h2>2. Ask Main Street</h2>
+        <section className="card" ref={sec1Ref}>
+          <h2>Ask Main Street</h2>
           <ol className="steps">
             {STEPS.map((s, i) => {
               const r = results[s.id];
@@ -217,7 +252,7 @@ export default function Home() {
                     </details>
                   )}
                   {s.id === "results" && report && (
-                    <div ref={gapRef}>
+                    <div ref={scoreRef}>
                       <GapView r={report} />
                     </div>
                   )}
@@ -236,10 +271,12 @@ export default function Home() {
 npm run gap -- --source polymarket --id <market link or slug> --audience "US adults who drive weekly" --json`}</pre>
       </section>
 
+      <section className="card closing">
       <footer>
         Built on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Odds from the public Polymarket and Kalshi APIs. Not financial advice, and not a trading tool: the
         point is what people believe and why. Demo mode uses made-up markets and answers and spends nothing. Live mode never confirms a quote or recruits real people for you.
       </footer>
+      </section>
     </main>
   );
 }

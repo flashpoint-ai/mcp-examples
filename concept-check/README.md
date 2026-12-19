@@ -121,6 +121,7 @@ The app signs in with the wallet and pays per call with [x402](https://docs.flas
 
 - **Your concepts:** edit `data/concepts.ts` and replace the pictures in `public/concepts/`. PNG or JPG is the safest format for survey picture questions.
 - **Your brief and markets:** change them in the app, or set new defaults in `data/concepts.ts` and `lib/study.ts` (`DEFAULT_CITIES`).
+- **A whole new use case:** add a scenario (brief, concepts, wording, live-mode questions and demo answers; shape in `lib/scenario.ts`) and list it in `lib/scenarios.ts`. Open it with `?scenario=<id>`.
 - **Your look:** set `NEXT_PUBLIC_THEME=<name>` and add `public/themes/<name>/theme.css` (and optionally `logo.svg` with `NEXT_PUBLIC_THEME_LOGO=1`). The `public/themes/` folder is git-ignored, so a client's brand never lands in your repo. CSS variables to override are at the top of `app/globals.css`.
 
 ## The JSON feed
@@ -143,12 +144,14 @@ app/
 lib/
   flashpoint.ts       MCP client: mock mode, or live with wallet sign-in + x402 and spend caps
   study.ts            the prompt for each step
-  mock.ts             demo answers (made-up data)
+  mock.ts             demo answers for the default example (made-up data)
+  scenario.ts         what a scenario holds
+  scenarios.ts        the list of scenarios the app can switch between
   scorecard.ts        scorecard JSON shape and parser
   local.ts            local taste JSON shape and parser
 data/concepts.ts      sample brief and concepts
 public/concepts/      sample concept pictures
-scripts/self-test.ts  runs the full flow in demo mode (npm test)
+scripts/self-test.ts  runs the full flow in demo mode for every scenario (npm test)
 ```
 
 ## Known gaps

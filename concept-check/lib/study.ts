@@ -19,12 +19,15 @@
 import { getClient, type ToolResult } from "./flashpoint";
 import type { Concept } from "@/data/concepts";
 import { extractScorecard, stripScorecard, SCORECARD_SCHEMA_EXAMPLE, type Scorecard } from "./scorecard";
+import { getScenario } from "./scenarios";
 import { extractLocal, stripJson, LOCAL_SCHEMA_EXAMPLE, type LocalTaste } from "./local";
 
 export type StudyStep = "local" | "design" | "synthetic" | "results" | "real" | "ads" | "deck";
 export const STUDY_STEPS: StudyStep[] = ["local", "design", "synthetic", "results", "real", "ads", "deck"];
 
 export type StudyInput = {
+  /** Which scenario (see lib/scenarios.ts). Empty means the default pop-up tour. */
+  scenario?: string;
   brand: string;
   objective: string;
   audience: string;
@@ -98,21 +101,22 @@ const top2 = (s?: Scorecard) => {
 export function buildBrief(step: StudyStep, input: StudyInput): string {
   const syn = Math.min(200, input.syntheticSize ?? 150);
   const real = input.realSize ?? 200;
+  const sc = getScenario(input.scenario);
+  const p = sc.prompts;
+  const noun = sc.words.concepts;
   switch (step) {
     case "local":
       return [
-        `Planning research before we design any event concepts. Brand: ${input.brand}.`,
+        `Planning research before we design any ${noun}. Brand: ${input.brand}.`,
         `Audience: ${input.audience}`,
         `Markets: ${citiesOf(input).join(", ")}`,
         `Create a synthetic panel of about 50 personas per market matching the audience and the demographics of each market, and ask them a short local taste pulse (no more than 7 questions):`,
-        `- what music they'd want to hear at an in-store pop-up (pick up to 2 genres),`,
-        `- what vibe they'd stop for (for example high energy, chill, hands-on, family friendly),`,
-        `- what would make them stop (free product, a game, a local guest, a deal, nothing),`,
-        `- how they feel about brands running events in stores, in their own words (open end), coded positive, neutral or negative,`,
-        `- best day and time to catch them.`,
+        ...p.localQuestions.map((q) => `- ${q}`),
         `Tag everything synthetic. Do not recruit real people.`,
-        `Summarize the differences between markets and what they mean for an in-store pop-up concept.`,
-        "End with one ```json code block in exactly this shape (percentages 0 to 100):",
+        `Summarize the differences between markets and ${p.localGoal}.`,
+        sc.id === "pop-up-tour"
+          ? "End with one ```json code block in exactly this shape (percentages 0 to 100):"
+          : `End with one \`\`\`json code block in exactly this shape (percentages 0 to 100). Put the answers to the first three questions in "music", "vibe" and "draws", in that order:`,
         LOCAL_SCHEMA_EXAMPLE,
       ].join("\n");
     case "design":
@@ -122,14 +126,14 @@ export function buildBrief(step: StudyStep, input: StudyInput): string {
         `Audience: ${input.audience}`,
         input.budgetNote ? `Note: ${input.budgetNote}` : "",
         input.localTaste ? `What we learned about each market (use it for the screener, to localize music or vibe in the concept descriptions, and to split results by city):\n${localSummary(input.localTaste)}` : "",
-        `We are choosing between ${input.concepts.length} event concepts before we pitch one to the client:`,
+        `We are choosing between ${input.concepts.length} ${noun} before we pick one:`,
         conceptList(input.concepts),
         ``,
         `Design a concept test of at most 12 questions. Keep it a DRAFT. Do not publish, recruit or send anything.`,
         `- Screen for the audience above (category purchase frequency, city, age).`,
-        `- Monadic block per concept, order randomized: show the concept image with its one-liner, then rate appeal (1 to 5), would you stop by (5-point), purchase intent after visiting (5-point), new and different (1 to 5), one open-ended "how does this make you feel, and why?", and a pick-up-to-3 list of feeling words (for example fun, easy, generous, pushy, crowded, boring).`,
+        `- Monadic block per concept, order randomized: show the concept image with its one-liner, then ${p.ratings}`,
         `- Then an image comparison (MaxDiff, subtype image_compare, 2 per set) across all concepts, and an image carousel asking for their single favorite.`,
-        `- End with household (kids at home or not) and shopping-trip type, so we can split results by segment.`,
+        `- End with ${p.profile}, so we can split results by segment.`,
         `Run surveycheck and publish readiness. Reply with the question list and the survey_id.`,
       ]
         .filter((l) => l !== "")
@@ -146,9 +150,9 @@ export function buildBrief(step: StudyStep, input: StudyInput): string {
         `Objective: ${input.objective}`,
         `Lead with sentiment: for each concept, code the open-ended answers as positive, neutral or negative (as %), and list the feeling words people chose most.`,
         `Then for each concept give appeal, would-visit, purchase intent and uniqueness as top-2-box %, the head-to-head preference score (0 to 100), and first-choice %.`,
-        `Name the winner and why in one sentence with numbers. Show where the winner changes by segment (kids at home, city), and say if sentiment and scores disagree.`,
+        `Name the winner and why in one sentence with numbers. Show where the winner changes by segment (${p.segments}), and say if sentiment and scores disagree.`,
         `Group the open-ended answers into positive and negative themes per concept with one short quote each.`,
-        `List 2 to 4 changes that would make the winner stronger, and one line we can say in the client pitch.`,
+        `List 2 to 4 changes that would make the winner stronger, and one line we can say when we present it.`,
         `Flag anything synthetic results can't tell us, and anything with too few responses to trust.`,
         "End with one ```json code block a dashboard can chart, in exactly this shape (percentages as 0 to 100):",
         SCORECARD_SCHEMA_EXAMPLE,
@@ -162,8 +166,8 @@ export function buildBrief(step: StudyStep, input: StudyInput): string {
       ].join("\n");
     case "ads":
       return [
-        `Plan a small market experiment on Meta Ads to test ${top2(input.scorecard)} as ads before we pitch.`,
-        `Audience: ${input.audience}. Goal: which concept earns more clicks to an "RSVP for the pop-up" page, per dollar.`,
+        `Plan a small market experiment on ${p.adsPlan} to test ${top2(input.scorecard)} before we commit.`,
+        `Audience: ${input.audience}. Goal: ${p.adsGoal}.`,
         `Build 2 ad variants per concept from these descriptions:`,
         conceptList(input.concepts),
         `Pre-test the variants on synthetic personas, then give me the launch plan, a suggested budget and duration, and how we'd read the result.`,
@@ -172,7 +176,7 @@ export function buildBrief(step: StudyStep, input: StudyInput): string {
     case "deck": {
       const data = input.scorecard ? JSON.stringify(input.scorecard) : "(use the results from this conversation)";
       return [
-        `Make a short PowerPoint (4 slides) for a client pitch from this concept test.`,
+        `Make a short PowerPoint (4 slides) for ${p.deckFor} from this concept test.`,
         `1) What we tested and with whom. 2) Scorecard chart: preference and purchase intent by concept. 3) Why the winner wins, with 2 quotes. 4) What we'll change before launch.`,
         `Say clearly which numbers are synthetic and which are real respondents. Keep the brand neutral.`,
         `Data: ${data}`,
@@ -198,7 +202,7 @@ export async function runStep(step: StudyStep, input: StudyInput): Promise<StepR
   if (step !== "design" && step !== "local" && !input.conversationId) throw new Error("Run the design step first.");
   if (step === "deck" && !input.scorecard) throw new Error("Get results first.");
 
-  const client = await getClient();
+  const client = await getClient({ scenario: input.scenario });
   const brief = buildBrief(step, input);
   const tool = TOOL_FOR[step];
 

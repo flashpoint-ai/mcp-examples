@@ -108,10 +108,12 @@ export function GapView({ r }: { r: GapReport }) {
             <span className="scale-market inline" /> market <span className="scale-dot inline" /> people
           </span>
         </div>
-        <Scale market={gap.market} value={gap.mainStreet} label="Everyone" n={poll.n} big />
-        {poll.segments.map((s) => (
-          <Scale key={s.segment} market={gap.market} value={s.avgChance} label={s.segment} n={s.n} note={s.note} />
-        ))}
+        <div className="scale-rows">
+          <Scale market={gap.market} value={gap.mainStreet} label="Everyone" n={poll.n} big />
+          {poll.segments.map((s) => (
+            <Scale key={s.segment} market={gap.market} value={s.avgChance} label={s.segment} n={s.n} note={s.note} />
+          ))}
+        </div>
       </div>
 
       <div className="why-grid feed-section">

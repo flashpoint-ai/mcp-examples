@@ -2,38 +2,40 @@
 // FLASHPOINT_MODE=mock. No wallet, no network, no spend.
 // Every name and number here is made up.
 
+import type { MockPack } from "./scenario";
+
 type MockResult = { text: string; data?: Record<string, unknown>; conversationId?: string; surveyId?: string };
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fakeId = (prefix: string) => `${prefix}_demo_${Math.random().toString(36).slice(2, 10)}`;
 
-export async function mockCallTool(name: string, args: Record<string, unknown>): Promise<MockResult> {
+export async function mockCallTool(name: string, args: Record<string, unknown>, pack: MockPack = CRUNCHWELL_MOCK): Promise<MockResult> {
   await delay(Number(process.env.MOCK_DELAY_MS ?? 900));
   const brief = String(args.brief ?? "");
 
   if (name === "demographics") {
     const loc = String(args.location ?? "the area");
-    const d = DEMO[loc] ?? "Median age 35, 34% of households with kids under 18, median household income near the US median.";
+    const d = pack.demographics[loc] ?? "Median age 35, 34% of households with kids under 18, median household income near the US median.";
     return { text: `${d} (${loc} metro, demo figures)` };
   }
-  if (name === "panel" && brief.startsWith("Planning research")) return { text: LOCAL };
+  if (name === "panel" && brief.startsWith("Planning research")) return { text: pack.local };
   if (name === "panel") {
     const size = Number(args.size ?? 150);
     return {
-      text: `Synthetic panel created (panel_id: syn_demo_01): ${size} personas matching the audience, about ${Math.round(size / 4)} per city, 38% with kids at home. Fit score vs target population: 0.86.\nRan ${size} personas through survey ${String(args.survey_id ?? "srv_demo")}. ${size} completes, tagged source=synthetic. No real people were contacted.`,
+      text: `Synthetic panel created (panel_id: syn_demo_01): ${size} personas matching the audience, about ${Math.round(size / 4)} per city, ${pack.panelNote}. Fit score vs target population: 0.86.\nRan ${size} personas through survey ${String(args.survey_id ?? "srv_demo")}. ${size} completes, tagged source=synthetic. No real people were contacted.`,
     };
   }
-  if (name === "chat") return { conversationId: fakeId("irm"), text: ADS };
+  if (name === "chat") return { conversationId: fakeId("irm"), text: pack.ads };
   if (name === "presentation") {
-    return { text: `Deck ready: "Spring pop-up concept test" (4 slides, editable charts).\nDownload: https://example.com/demo-deck.pptx (demo link)\n\n(Demo deck.)` };
+    return { text: `Deck ready: "${pack.deckTitle}" (4 slides, editable charts).\nDownload: https://example.com/demo-deck.pptx (demo link)\n\n(Demo deck.)` };
   }
   if (name !== "tool_survey") return { text: `(mock) ${name} called.` };
 
   const conversationId = (args.conversation_id as string) || fakeId("conv");
   const surveyId = (args.survey_id as string) || fakeId("srv");
-  if (brief.startsWith("Brand:")) return { conversationId, surveyId, text: DESIGN };
-  if (brief.startsWith("Analyze the concept test")) return { conversationId, surveyId, text: RESULTS };
-  if (brief.startsWith("Before we pitch")) return { conversationId, surveyId, text: REAL };
+  if (brief.startsWith("Brand:")) return { conversationId, surveyId, text: pack.design };
+  if (brief.startsWith("Analyze the concept test")) return { conversationId, surveyId, text: pack.results };
+  if (brief.startsWith("Before we pitch")) return { conversationId, surveyId, text: pack.real };
   return { conversationId, surveyId, text: "(mock) Done." };
 }
 
@@ -218,3 +220,18 @@ How to read it: a gap of 20% or more in cost per RSVP is a clear winner; smaller
 Reply "launch" to set it up. Not launched.
 
 (Demo plan.)`;
+
+// The default demo (Crunchwell pop-up tour). Add more scenarios in lib/scenarios.ts.
+export const CRUNCHWELL_MOCK: MockPack = {
+  demographics: DEMO,
+  local: LOCAL,
+  design: DESIGN,
+  results: RESULTS,
+  real: REAL,
+  ads: ADS,
+  deckTitle: "Spring pop-up concept test",
+  panelNote: "38% with kids at home",
+};
+
+/** Prose followed by one ```json block, the shape the agent is asked to reply in. */
+export const withJson = (text: string, data: unknown) => `${text}\n\n\`\`\`json\n${JSON.stringify(data, null, 2)}\n\`\`\``;

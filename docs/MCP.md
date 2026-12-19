@@ -85,6 +85,7 @@ Stop before step 3 and nothing beyond the small per-call fees is spent.
 | **Price testing** | Which price or tier will buyers accept, and why? | [Price Check](../price-check) |
 | **Test concepts, names or ads** | Which concept, name or ad wins with your audience? | [Concept Check](../concept-check) |
 | **Survey real people** | What do customers, fans or voters actually expect, and why? | [Concept Check](../concept-check), [Market vs Main Street](../market-vs-main-street) |
+| **Check desk research with people** | An AI agent researched a market. Which of its conclusions are actually true? | [Desk to Field](../desk-to-field) |
 | **Pay-per-call agents (x402)** | Let an agent buy answers on its own, with no account or API key | `lib/flashpoint.ts` in any example, run with `FLASHPOINT_MODE=live` |
 
 Every example opens in demo mode first: made-up data, no wallet, no spend.

@@ -1,7 +1,7 @@
 {
   "name": "concept-check",
   "version": "0.1.0",
-  "description": "Test 2 or 3 event concepts with consumers before you pitch them, through the Flashpoint MCP.",
+  "description": "Test 2 to 4 concepts (events, ads, sponsored posts) with the people you target before you pick one, through the Flashpoint MCP.",
   "license": "MIT",
   "private": true,
   "type": "module",
