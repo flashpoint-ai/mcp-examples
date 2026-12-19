@@ -1,5 +1,7 @@
 # Concept Check
 
+**Live demo:** [concept-check-public.vercel.app](https://concept-check-public.vercel.app) (demo mode, made-up data, no spend)
+
 **Test event concepts with your target shoppers before you pitch them.** An agent reads what each market likes, tests 2 to 4 concepts, and tells you which one wins and why, all through the [Flashpoint MCP](https://docs.flashpoint.ai).
 
 It opens in **demo mode**: made-up data, no wallet, no network calls, no spend. You can deploy it and click through the whole flow in about two minutes.
