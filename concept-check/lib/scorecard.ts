@@ -1,3 +1,4 @@
+import { cleanReply } from "./reply";
 // The concept scorecard: chart-ready JSON the agent is asked to end its
 // results reply with. Any dashboard can store and draw it without parsing prose.
 
@@ -66,6 +67,7 @@ const isNum = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 
 /** Pulls the last ```json block from an agent reply and checks its shape. */
 export function extractScorecard(text: string, extra: { surveyId?: string; objective: string; audience: string }): Scorecard | undefined {
+  text = cleanReply(text);
   const blocks = [...text.matchAll(/```json\s*([\s\S]*?)```/g)];
   const raw = blocks.at(-1)?.[1];
   if (!raw) return undefined;

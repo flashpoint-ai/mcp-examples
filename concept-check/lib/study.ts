@@ -210,7 +210,7 @@ export async function runStep(step: StudyStep, input: StudyInput): Promise<StepR
 
   const args: Record<string, unknown> =
     tool === "panel"
-      ? { action: "create_and_run", brief, size: Math.min(200, input.syntheticSize ?? 150), survey_id: input.surveyId }
+      ? { action: "create_and_run", name: `${input.brand} synthetic panel`, num_respondents: Math.min(200, input.syntheticSize ?? 150), research_objective: brief, survey_id: input.surveyId }
       : tool === "presentation"
         ? { brief }
         : {
@@ -247,7 +247,7 @@ async function runLocal(input: StudyInput, brief: string, client: Awaited<Return
   const demo = await Promise.all(cities.map((c) => client.callTool("demographics", { location: c })));
   const demoText = demo.map((d, i) => `${cities[i]}: ${d.text.split("\n")[0]}`).join("\n");
   const fullBrief = `${brief}\n\nDemographics per market (from the demographics tool):\n${demoText}`;
-  const res = await client.callTool("panel", { action: "create_and_run", brief: fullBrief, size: Math.min(200, 50 * cities.length) });
+  const res = await client.callTool("panel", { action: "create_and_run", name: "Local taste panel", num_respondents: Math.min(200, 50 * cities.length), research_objective: fullBrief });
   const localTaste = extractLocal(res.text);
   const costUsdc = Number((demo.reduce((a, d) => a + d.costUsdc, 0) + res.costUsdc).toFixed(4));
   return {

@@ -1,3 +1,4 @@
+import { cleanReply } from "./reply";
 // Local taste: the planning-phase read on each city before concepts are locked.
 // What music, vibe and kind of event shoppers in each market want, how they feel
 // about in-store events, and what that means for the concepts.
@@ -47,6 +48,7 @@ export const LOCAL_SCHEMA_EXAMPLE = `{
 const isNum = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 
 export function extractLocal(text: string): LocalTaste | undefined {
+  text = cleanReply(text);
   const raw = [...text.matchAll(/```json\s*([\s\S]*?)```/g)].at(-1)?.[1];
   if (!raw) return undefined;
   try {

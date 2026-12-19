@@ -1,3 +1,4 @@
+import { cleanReply } from "./reply";
 // Asking Main Street. Each step is one Flashpoint MCP call.
 //
 //   design    -> tool_survey drafts a short survey. People never see the market odds. Draft only.
@@ -152,6 +153,7 @@ const TOOL_FOR: Record<PollStep, string> = { design: "tool_survey", synthetic: "
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 export function extractPoll(text: string): PollResult | undefined {
+  text = cleanReply(text);
   const raw = [...text.matchAll(/```json\s*([\s\S]*?)```/g)].at(-1)?.[1];
   if (!raw) return undefined;
   try {
@@ -186,7 +188,7 @@ export async function runStep(step: PollStep, input: PollInput): Promise<StepRes
   const tool = TOOL_FOR[step];
   const args: Record<string, unknown> =
     tool === "panel"
-      ? { action: "create_and_run", brief, size: Math.min(200, input.syntheticSize ?? 150), survey_id: input.surveyId }
+      ? { action: "create_and_run", name: "Market vs Main Street synthetic panel", num_respondents: Math.min(200, input.syntheticSize ?? 150), research_objective: brief, survey_id: input.surveyId }
       : { brief, ...(input.conversationId ? { conversation_id: input.conversationId } : {}), ...(input.surveyId ? { survey_id: input.surveyId } : {}) };
 
   const res = await client.callTool(tool, args);
