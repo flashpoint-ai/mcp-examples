@@ -26,7 +26,6 @@ A market price tells you what traders think. It doesn't tell you what customers,
 2. Pick a name and click **Deploy**. You don't need to set any variables.
 3. Open your new URL and click **Run the whole demo**.
 
-> Deployed demos send a `noindex` header (see `vercel.json`) so search engines skip them. Delete that file if you want yours indexed.
 
 ## Run it on your computer
 

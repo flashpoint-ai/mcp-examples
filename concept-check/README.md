@@ -33,7 +33,6 @@ It opens in **demo mode**: made-up data, no wallet, no network calls, no spend. 
 
 That's it. The app runs in demo mode until you choose to go live.
 
-> Deployed demos send a `noindex` header (see `vercel.json`) so search engines skip them. Delete that file if you want yours indexed.
 
 ## Run it on your computer
 
