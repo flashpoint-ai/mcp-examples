@@ -1,15 +1,17 @@
 # Flashpoint MCP examples
 
-Small example apps built on the [Flashpoint](https://flashpoint.ai) MCP. Each one deploys to Vercel in one click and opens in **demo mode**: made-up data, no wallet, no keys and no spend.
+Small example apps built on the [Flashpoint](https://flashpoint.ai) MCP. Each app lives in its own repo, deploys to Vercel in one click, and opens in **demo mode**: made-up data, no wallet, no keys and no spend.
+
+This repo is the index and the guide to using the MCP.
 
 ## Examples
 
-| App | What it does | Folder |
+| App | What it does | Repo |
 | --- | --- | --- |
-| **Concept Check** | Test creative or campaign concepts with real target shoppers before you pitch or launch. See how each market reacts and get a scorecard. | [`concept-check/`](./concept-check) · [Live demo](https://concept-check-public.vercel.app) |
-| **Price Check** | Test 1 to 4 prices or tiers with target buyers before you launch. Get the price range people accept, the tier they'd pick, and why. | [`price-check/`](./price-check) · [Live demo](https://price-check-gold.vercel.app) |
-| **Market vs Main Street** | Pull prediction-market odds from Polymarket or Kalshi, ask real people the same question, and see where they disagree and why. Reading odds is free. Not financial advice. | [`market-vs-main-street/`](./market-vs-main-street) · [Live demo](https://market-vs-main-street.vercel.app) |
-| **Desk to Field** | Enter a company or industry. Claude does the desk research (competitor sites, pricing, earnings calls, reviews, forums) and finds the hypotheses worth testing. Then a survey checks each one with real people. | [`desk-to-field/`](./desk-to-field) · [Live demo](https://desk-to-field.vercel.app) |
+| **Desk to Field** | Enter a company or industry. Claude does the desk research (competitor sites, pricing, earnings calls, reviews, forums) and finds the hypotheses worth testing. Then a survey checks each one with real people. | [flashpoint-ai/desk-to-field](https://github.com/flashpoint-ai/desk-to-field) · [Live demo](https://desk-to-field.vercel.app) |
+| **Concept Check** | Test creative or campaign concepts with real target shoppers before you pitch or launch. See how each market reacts and get a scorecard. | [flashpoint-ai/concept-check](https://github.com/flashpoint-ai/concept-check) · [Live demo](https://concept-check-public.vercel.app) |
+| **Price Check** | Test 1 to 4 prices or tiers with target buyers before you launch. Get the price range people accept, the tier they'd pick, and why. | [flashpoint-ai/price-check](https://github.com/flashpoint-ai/price-check) · [Live demo](https://price-check-gold.vercel.app) |
+| **Market vs Main Street** | Pull prediction-market odds from Polymarket or Kalshi, ask real people the same question, and see where they disagree and why. Reading odds is free. Not financial advice. | [flashpoint-ai/market-vs-main-street](https://github.com/flashpoint-ai/market-vs-main-street) · [Live demo](https://market-vs-main-street.vercel.app) |
 
 ## New to the Flashpoint MCP?
 
@@ -23,7 +25,7 @@ Read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools
 
 ## Get started
 
-1. Open an app's folder above and click **Deploy with Vercel** in its README.
+1. Open an app's repo above and click **Deploy with Vercel** in its README.
 2. Click through the demo. No setup needed.
 3. When you're ready for real results, follow the "Go live" steps in that app's README.
 
@@ -38,4 +40,4 @@ Read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools
 
 ## License
 
-MIT. Each app folder has its own LICENSE file.
+MIT. Each app repo has its own LICENSE file.
