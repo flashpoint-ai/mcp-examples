@@ -1,5 +1,13 @@
 # Flashpoint MCP examples
 
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
 Small example apps built on the [Flashpoint](https://flashpoint.ai) MCP. Each app lives in its own repo, deploys to Vercel in one click, and opens in **demo mode**: made-up data, no wallet, no keys and no spend.
 
 This repo is the index and the guide to using the MCP.
@@ -18,13 +26,7 @@ This repo is the index and the guide to using the MCP.
 
 ## New to the Flashpoint MCP?
 
-Add it to Claude Code with one line:
-
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
-
-Read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools, payment, and which example fits your use case.
+Add it to Claude Code with the install line at the top of this page. Then read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools, payment, and which example fits your use case.
 
 ## Get started
 

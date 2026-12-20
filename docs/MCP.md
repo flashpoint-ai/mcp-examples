@@ -1,5 +1,13 @@
 # Using the Flashpoint MCP
 
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
 Flashpoint lets an AI agent ask real people (and synthetic panels) questions and get answers back as data: surveys, AI-moderated interviews, demographics and decks. This guide covers how to connect, sign in, pick a tool and pay. It isn't tied to any one example app.
 
 - MCP endpoint: `https://api.flashpoint.ai/mcp`
@@ -10,11 +18,7 @@ Flashpoint lets an AI agent ask real people (and synthetic panels) questions and
 
 **Claude Code, Cursor or any MCP client**
 
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
-
-Then run `/mcp` in Claude Code and sign in. In other clients, add `https://api.flashpoint.ai/mcp` as an HTTP MCP server.
+In Claude Code, run the install line at the top of this page, then run `/mcp` and sign in. In other clients, add `https://api.flashpoint.ai/mcp` as an HTTP MCP server.
 
 **Claude (desktop or claude.ai)**
 
