@@ -10,6 +10,12 @@ It opens in **demo mode**: made-up markets and answers, no wallet, no network ca
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fmcp-examples%2Ftree%2Fmain%2Fmarket-vs-main-street&project-name=market-vs-main-street&repository-name=market-vs-main-street)
 
+**Add the Flashpoint MCP to Claude Code:**
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+
 > The three sample markets and their odds are made up. **Not financial advice, and not a trading tool.** The point is what people believe and why.
 
 ---

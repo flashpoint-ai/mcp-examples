@@ -13,6 +13,12 @@ Small example apps built on the [Flashpoint](https://flashpoint.ai) MCP. Each on
 
 ## New to the Flashpoint MCP?
 
+Add it to Claude Code with one line:
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+
 Read **[Using the Flashpoint MCP](./docs/MCP.md)** for setup, sign-in, the tools, payment, and which example fits your use case.
 
 ## Get started

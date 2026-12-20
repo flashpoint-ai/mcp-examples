@@ -8,6 +8,12 @@ It opens in **demo mode**: made-up data, no wallet, no network calls, no spend. 
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fmcp-examples%2Ftree%2Fmain%2Fconcept-check&project-name=concept-check&repository-name=concept-check)
 
+**Add the Flashpoint MCP to Claude Code:**
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+
 > Demo data uses a fictional snack brand, "Crunchwell", and four example markets. None of it is a real brand, client, retailer or campaign.
 
 ---
