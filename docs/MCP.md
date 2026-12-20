@@ -87,6 +87,8 @@ Stop before step 3 and nothing beyond the small per-call fees is spent.
 | **Survey real people** | What do customers, fans or voters actually expect, and why? | [Concept Check](https://github.com/flashpoint-ai/concept-check), [Market vs Main Street](https://github.com/flashpoint-ai/market-vs-main-street) |
 | **Check desk research with people** | An AI agent researched a market. Which of its conclusions are actually true? | [Desk to Field](https://github.com/flashpoint-ai/desk-to-field) |
 | **Check what a company claims** | Management says customers love it. Do they? | [Channel Check](https://github.com/flashpoint-ai/channel-check) |
+| **Find local gaps** | What do people here want that no nearby place offers? | [Local Check](https://github.com/flashpoint-ai/local-check) |
+| **Find answers people trust** | Which answer to a common search do people trust, and from whom? | [Search Question Check](https://github.com/flashpoint-ai/search-question-check) |
 | **Pay-per-call agents (x402)** | Let an agent buy answers on its own, with no account or API key | `lib/flashpoint.ts` in any example, run with `FLASHPOINT_MODE=live` |
 
 Every example opens in demo mode first: made-up data, no wallet, no spend.
