@@ -57,7 +57,7 @@ No API key or account setup is needed. A user and team are created for the walle
 | `presentation` | A .pptx deck with editable charts | 0.25 |
 | `payment_confirmation` | Pays for a real-respondent panel after you confirm the quote (wallet only) | The quoted amount |
 
-`panel` actions: `create` 0.50, `run` 0.10, `create_and_run` 0.60, `recruit` (real people from Prolific, Dynata or Cint) 0.50 plus the quoted respondent cost.
+`panel` actions: `synth_create` 0.50 (build a synthetic panel), `synth_run` 0.10 (run an existing synthetic panel through a survey), `synth_create_and_run` 0.60 (both in one call), `recruit` (real people from Prolific, Dynata or Cint) 0.50 plus the quoted respondent cost. These were renamed in December 2026 from `create`, `run` and `create_and_run`, so update older code.
 
 Team tools like `company_context`, `shopify_stores` and `send_feedback` are free. Don't use the old names `get_demographics`, `create_panel` or `surveys_agent` in new code.
 
