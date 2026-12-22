@@ -1,7 +1,7 @@
 # Using the Flashpoint MCP
 
 <!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
-**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
 
 ```bash
 claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
@@ -93,6 +93,9 @@ Stop before step 3 and nothing beyond the small per-call fees is spent.
 | **Check what a company claims** | Management says customers love it. Do they? | [Channel Check](https://github.com/flashpoint-ai/channel-check) |
 | **Find local gaps** | What do people here want that no nearby place offers? | [Local Check](https://github.com/flashpoint-ai/local-check) |
 | **Find answers people trust** | Which answer to a common search do people trust, and from whom? | [Search Question Check](https://github.com/flashpoint-ai/search-question-check) |
+| **Plan an A/B test** | There are too many versions to test. Which few should run, and which ideas should people weigh in on first? | [A/B Test Calculator](https://github.com/flashpoint-ai/ab-test-calculator) |
+| **Back up a sales brief** | What do this prospect's customers actually think? | [Prospect Brief](https://github.com/flashpoint-ai/prospect-brief) |
+| **Follow up on reviews** | Reviewers complain about this. Does everyone else feel it too? | [Review Miner](https://github.com/flashpoint-ai/review-miner) |
 | **Pay-per-call agents (x402)** | Let an agent buy answers on its own, with no account or API key | `lib/flashpoint.ts` in any example, run with `FLASHPOINT_MODE=live` |
 
 Every example opens in demo mode first: made-up data, no wallet, no spend.
