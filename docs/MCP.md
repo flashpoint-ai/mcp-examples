@@ -97,6 +97,7 @@ Stop before step 3 and nothing beyond the small per-call fees is spent.
 | **Back up a sales brief** | What do this prospect's customers actually think? | [Prospect Brief](https://github.com/flashpoint-ai/prospect-brief) |
 | **Follow up on reviews** | Reviewers complain about this. Does everyone else feel it too? | [Review Miner](https://github.com/flashpoint-ai/review-miner) |
 | **Find out why something spiked** | Interest jumped yesterday. What made people look, and will it last? | [Spike Explainer](https://github.com/flashpoint-ai/spike-explainer) |
+| **Improve an ad** | Which ad would people click, what holds them back, and does the next version fix it? | [Ad Creative Loop](https://github.com/flashpoint-ai/ad-creative-loop) |
 | **Pay-per-call agents (x402)** | Let an agent buy answers on its own, with no account or API key | `lib/flashpoint.ts` in any example, run with `FLASHPOINT_MODE=live` |
 
 Every example opens in demo mode first: made-up data, no wallet, no spend.
