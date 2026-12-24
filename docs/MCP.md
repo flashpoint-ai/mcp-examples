@@ -96,6 +96,7 @@ Stop before step 3 and nothing beyond the small per-call fees is spent.
 | **Plan an A/B test** | There are too many versions to test. Which few should run, and which ideas should people weigh in on first? | [A/B Test Calculator](https://github.com/flashpoint-ai/ab-test-calculator) |
 | **Back up a sales brief** | What do this prospect's customers actually think? | [Prospect Brief](https://github.com/flashpoint-ai/prospect-brief) |
 | **Follow up on reviews** | Reviewers complain about this. Does everyone else feel it too? | [Review Miner](https://github.com/flashpoint-ai/review-miner) |
+| **Find out why something spiked** | Interest jumped yesterday. What made people look, and will it last? | [Spike Explainer](https://github.com/flashpoint-ai/spike-explainer) |
 | **Pay-per-call agents (x402)** | Let an agent buy answers on its own, with no account or API key | `lib/flashpoint.ts` in any example, run with `FLASHPOINT_MODE=live` |
 
 Every example opens in demo mode first: made-up data, no wallet, no spend.

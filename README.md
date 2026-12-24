@@ -26,6 +26,7 @@ This repo is the index and the guide to using the MCP.
 | **A/B Test Calculator** | List what you could change in an offer. See how many versions that makes and how many people it would take to test them all, then get a short list of tests that covers the same ground. Free, no keys. | [flashpoint-ai/ab-test-calculator](https://github.com/flashpoint-ai/ab-test-calculator) · [Live demo](https://ab-test-calculator-pi.vercel.app) |
 | **Prospect Brief** | Turn your AI assistant's research on a prospect into a one-page brief worth sending. It checks that every number has a source. Free, no keys. | [flashpoint-ai/prospect-brief](https://github.com/flashpoint-ai/prospect-brief) · [Live demo](https://prospect-brief-lake.vercel.app) |
 | **Review Miner** | Paste an App Store link or a file of reviews. Get the top complaints ranked, with real quotes. Free, no model and no keys. | [flashpoint-ai/review-miner](https://github.com/flashpoint-ai/review-miner) · [Live demo](https://review-miner-pi.vercel.app) |
+| **Spike Explainer** | See when interest in a topic jumps on GitHub, Hacker News, in the news or on Wikipedia, then ask people what made them look. Live data is free, no keys. | [flashpoint-ai/spike-explainer](https://github.com/flashpoint-ai/spike-explainer) · [Live demo](https://spike-explainer.vercel.app) |
 
 ## New to the Flashpoint MCP?
 
